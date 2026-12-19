@@ -1,0 +1,294 @@
+[
+  {
+    "limit": 0,
+    "unique": 12000,
+    "clients": 24,
+    "validated": 12000,
+    "peak_ack_minus_decisions": 10213,
+    "replays": 2400,
+    "duplicate_notifications": 0,
+    "deferred_ids": 0,
+    "capacity_responses": 0,
+    "max_retries": 0,
+    "elapsed_s": 8.4278,
+    "decisions_per_s": 1423.85,
+    "intake": {
+      "p50_ms": 5.92,
+      "p95_ms": 10.38,
+      "p99_ms": 15.78
+    },
+    "decision": {
+      "p50_ms": 3639.22,
+      "p95_ms": 5236.55,
+      "p99_ms": 5267.36
+    },
+    "from_batch_start": {
+      "p50_ms": 5404.67,
+      "p95_ms": 8081.88,
+      "p99_ms": 8333.98
+    },
+    "kafka_records": 12000,
+    "final_lag": 0,
+    "final_outbox": 0
+  },
+  {
+    "limit": 128,
+    "unique": 12000,
+    "clients": 24,
+    "validated": 12000,
+    "peak_ack_minus_decisions": 128,
+    "replays": 2400,
+    "duplicate_notifications": 0,
+    "deferred_ids": 3000,
+    "capacity_responses": 5628,
+    "max_retries": 12,
+    "elapsed_s": 10.9346,
+    "decisions_per_s": 1097.44,
+    "intake": {
+      "p50_ms": 4.25,
+      "p95_ms": 71.07,
+      "p99_ms": 337.04
+    },
+    "decision": {
+      "p50_ms": 118.6,
+      "p95_ms": 239.19,
+      "p99_ms": 472.0
+    },
+    "from_batch_start": {
+      "p50_ms": 6027.67,
+      "p95_ms": 10393.07,
+      "p99_ms": 10783.02
+    },
+    "kafka_records": 12000,
+    "final_lag": 0,
+    "final_outbox": 0
+  },
+  {
+    "limit": 512,
+    "unique": 12000,
+    "clients": 24,
+    "validated": 12000,
+    "peak_ack_minus_decisions": 513,
+    "replays": 2400,
+    "duplicate_notifications": 0,
+    "deferred_ids": 2950,
+    "capacity_responses": 5456,
+    "max_retries": 11,
+    "elapsed_s": 10.4276,
+    "decisions_per_s": 1150.79,
+    "intake": {
+      "p50_ms": 4.42,
+      "p95_ms": 64.71,
+      "p99_ms": 327.95
+    },
+    "decision": {
+      "p50_ms": 454.59,
+      "p95_ms": 653.64,
+      "p99_ms": 821.24
+    },
+    "from_batch_start": {
+      "p50_ms": 5614.22,
+      "p95_ms": 10085.74,
+      "p99_ms": 10358.39
+    },
+    "kafka_records": 12000,
+    "final_lag": 0,
+    "final_outbox": 0
+  },
+  {
+    "limit": 128,
+    "unique": 12000,
+    "clients": 24,
+    "validated": 12000,
+    "peak_ack_minus_decisions": 129,
+    "replays": 2400,
+    "duplicate_notifications": 0,
+    "deferred_ids": 3031,
+    "capacity_responses": 5781,
+    "max_retries": 15,
+    "elapsed_s": 11.3318,
+    "decisions_per_s": 1058.97,
+    "intake": {
+      "p50_ms": 4.13,
+      "p95_ms": 75.35,
+      "p99_ms": 362.59
+    },
+    "decision": {
+      "p50_ms": 120.04,
+      "p95_ms": 281.7,
+      "p99_ms": 515.81
+    },
+    "from_batch_start": {
+      "p50_ms": 6471.07,
+      "p95_ms": 10889.32,
+      "p99_ms": 11230.61
+    },
+    "kafka_records": 12000,
+    "final_lag": 0,
+    "final_outbox": 0
+  },
+  {
+    "limit": 512,
+    "unique": 12000,
+    "clients": 24,
+    "validated": 12000,
+    "peak_ack_minus_decisions": 513,
+    "replays": 2400,
+    "duplicate_notifications": 0,
+    "deferred_ids": 2918,
+    "capacity_responses": 5285,
+    "max_retries": 13,
+    "elapsed_s": 10.4794,
+    "decisions_per_s": 1145.11,
+    "intake": {
+      "p50_ms": 4.25,
+      "p95_ms": 63.3,
+      "p99_ms": 327.8
+    },
+    "decision": {
+      "p50_ms": 446.8,
+      "p95_ms": 696.7,
+      "p99_ms": 842.09
+    },
+    "from_batch_start": {
+      "p50_ms": 5164.59,
+      "p95_ms": 10029.15,
+      "p99_ms": 10362.31
+    },
+    "kafka_records": 12000,
+    "final_lag": 0,
+    "final_outbox": 0
+  },
+  {
+    "limit": 0,
+    "policy": "fixed",
+    "unique": 12000,
+    "clients": 24,
+    "validated": 12000,
+    "peak_ack_minus_decisions": 10253,
+    "replays": 2400,
+    "duplicate_notifications": 0,
+    "deferred_ids": 0,
+    "capacity_responses": 0,
+    "max_retries": 0,
+    "elapsed_s": 10.1797,
+    "decisions_per_s": 1178.82,
+    "intake": {
+      "p50_ms": 6.38,
+      "p95_ms": 14.89,
+      "p99_ms": 22.01
+    },
+    "decision": {
+      "p50_ms": 4659.83,
+      "p95_ms": 6381.04,
+      "p99_ms": 6446.27
+    },
+    "from_batch_start": {
+      "p50_ms": 6817.42,
+      "p95_ms": 9880.72,
+      "p99_ms": 10109.09
+    },
+    "kafka_records": 12000,
+    "final_lag": 0,
+    "final_outbox": 0
+  },
+  {
+    "limit": 512,
+    "policy": "fixed",
+    "unique": 12000,
+    "clients": 24,
+    "validated": 12000,
+    "peak_ack_minus_decisions": 513,
+    "replays": 2400,
+    "duplicate_notifications": 0,
+    "deferred_ids": 2886,
+    "capacity_responses": 5268,
+    "max_retries": 12,
+    "elapsed_s": 10.4323,
+    "decisions_per_s": 1150.27,
+    "intake": {
+      "p50_ms": 4.27,
+      "p95_ms": 63.71,
+      "p99_ms": 315.48
+    },
+    "decision": {
+      "p50_ms": 443.15,
+      "p95_ms": 644.28,
+      "p99_ms": 801.1
+    },
+    "from_batch_start": {
+      "p50_ms": 5584.18,
+      "p95_ms": 9909.32,
+      "p99_ms": 10241.8
+    },
+    "kafka_records": 12000,
+    "final_lag": 0,
+    "final_outbox": 0
+  },
+  {
+    "limit": 0,
+    "policy": "fixed",
+    "unique": 12000,
+    "clients": 24,
+    "validated": 12000,
+    "peak_ack_minus_decisions": 10482,
+    "replays": 2400,
+    "duplicate_notifications": 0,
+    "deferred_ids": 0,
+    "capacity_responses": 0,
+    "max_retries": 0,
+    "elapsed_s": 12.231,
+    "decisions_per_s": 981.11,
+    "intake": {
+      "p50_ms": 8.25,
+      "p95_ms": 20.24,
+      "p99_ms": 29.86
+    },
+    "decision": {
+      "p50_ms": 5106.31,
+      "p95_ms": 7250.7,
+      "p99_ms": 7348.47
+    },
+    "from_batch_start": {
+      "p50_ms": 8004.41,
+      "p95_ms": 11725.1,
+      "p99_ms": 12050.95
+    },
+    "kafka_records": 12000,
+    "final_lag": 0,
+    "final_outbox": 0
+  },
+  {
+    "limit": 128,
+    "policy": "fixed",
+    "unique": 12000,
+    "clients": 24,
+    "validated": 12000,
+    "peak_ack_minus_decisions": 130,
+    "replays": 2400,
+    "duplicate_notifications": 0,
+    "deferred_ids": 3212,
+    "capacity_responses": 6469,
+    "max_retries": 15,
+    "elapsed_s": 13.6846,
+    "decisions_per_s": 876.9,
+    "intake": {
+      "p50_ms": 4.94,
+      "p95_ms": 106.9,
+      "p99_ms": 415.76
+    },
+    "decision": {
+      "p50_ms": 127.2,
+      "p95_ms": 377.38,
+      "p99_ms": 618.34
+    },
+    "from_batch_start": {
+      "p50_ms": 7906.52,
+      "p95_ms": 13138.77,
+      "p99_ms": 13528.67
+    },
+    "kafka_records": 12000,
+    "final_lag": 0,
+    "final_outbox": 0
+  }
+]

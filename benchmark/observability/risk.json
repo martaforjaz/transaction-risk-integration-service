@@ -231,6 +231,29 @@
           "min": 0
         }
       }
+    },
+    {
+      "id": 9,
+      "title": "Durable evaluation slots in use",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "risk-prom"},
+      "gridPos": {"x": 0, "y": 32, "w": 12, "h": 8},
+      "targets": [
+        {"refId": "A", "expr": "max(risk_admission_inflight)", "legendFormat": "Occupied"},
+        {"refId": "B", "expr": "max(risk_admission_limit)", "legendFormat": "Limit"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}}
+    },
+    {
+      "id": 10,
+      "title": "Capacity responses per second",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "risk-prom"},
+      "gridPos": {"x": 12, "y": 32, "w": 12, "h": 8},
+      "targets": [
+        {"refId": "A", "expr": "sum(rate(risk_admission_rejected_total[30s]))", "legendFormat": "HTTP 503"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ops", "min": 0}}
     }
   ]
 }

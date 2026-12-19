@@ -31,6 +31,30 @@ def check(name, rounds, size):
     return rows
 
 
+def check_admission(name, count, size):
+    rows = check(name, count, size)
+    for row in rows:
+        require(row["kafka_records"] == size and row["final_lag"] == row["final_outbox"] == 0,
+                f"{name} Kafka records or settlement mismatch")
+        require(0 <= row["deferred_ids"] <= row["capacity_responses"] and
+                row["deferred_ids"] <= size, f"{name} invalid retry counts")
+        require(row["decision"]["p95_ms"] <= row["from_batch_start"]["p95_ms"],
+                f"{name} invalid timing")
+    return rows
+
+
+def summarize(rows, key):
+    for value in sorted(set(r[key] for r in rows)):
+        subset = [r for r in rows if r[key] == value]
+        require(len(subset) == 3, f"{key} {value} missing repetitions")
+        print(key, value, "decisions/s", median(r["decisions_per_s"] for r in subset),
+              "p95", median(r["decision"]["p95_ms"] for r in subset),
+              "p99", median(r["decision"]["p99_ms"] for r in subset),
+              "elapsed", median(r["elapsed_s"] for r in subset),
+              "capacity responses", sum(r["capacity_responses"] for r in subset),
+              "deferred IDs", sum(r["deferred_ids"] for r in subset))
+
+
 if __name__ == "__main__":
     for name in ("sequential", "parallel", "batched", "paced"):
         rows = check(name, 3, 5000 if name == "paced" else 1000)
@@ -55,3 +79,21 @@ if __name__ == "__main__":
     expected = {"worker": (1000, 1), "kafka": (500, 1), "db": (500, 1), "risk": (20, 4)}
     observed = {r["outage"]: (r["validated"], r["committed_attempts_per_id"]) for r in load("failures")}
     require(observed == expected, "Outage drills incomplete")
+    bursts = check_admission("admission-bursts", 9, 12000)
+    require([row["limit"] for row in bursts] == [0, 128, 512, 128, 512, 0, 512, 0, 128],
+            "Incorrect admission trial order")
+    require(all(r.get("policy", "fixed") == "fixed" and r["clients"] == 24 for r in bursts),
+            "Burst sender changed")
+    require(all((r["capacity_responses"] > 0) == (r["limit"] > 0) for r in bursts),
+            "Capacity responses inconsistent with enabled modes")
+    summarize(bursts, "limit")
+    outage = check_admission("admission-outage", 1, 1000)[0]
+    require(outage["accepted_while_paused"] == outage["persisted_after_restart"] == outage["limit"]
+            and outage["deferred_while_paused"] + outage["limit"] == 1000,
+            "Admission state changed across restart")
+    feedback = check_admission("admission-feedback", 6, 12000)
+    require(all(row["limit"] == 128 and row["clients"] == 24 for row in feedback),
+            "Feedback experiment changed server capacity or sender count")
+    require([r["policy"] for r in feedback] == ["fixed", "aimd", "aimd", "fixed", "fixed", "aimd"],
+            "Incorrect feedback trial order")
+    summarize(feedback, "policy")

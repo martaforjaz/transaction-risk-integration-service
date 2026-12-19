@@ -19,5 +19,6 @@ jobs:
           docker compose -p risk-lab -f compose.yaml -f benchmark/compose.yaml -f benchmark/lab.yaml -f benchmark/monitoring.yaml config --quiet
           python -m json.tool benchmark/observability/risk.json > /dev/null
           python -m compileall -q benchmark mock-risk.py
+          python -m unittest discover -s benchmark -p 'test_*.py'
           python benchmark/verify_results.py
 

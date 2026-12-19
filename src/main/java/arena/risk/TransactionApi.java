@@ -17,6 +17,15 @@ class TransactionApi {
         this.transactions = transactions;
     }
 
+    @ExceptionHandler(Admission.Full.class)
+    ResponseEntity<Overload> unavailable() {
+        // This handler runs after the insert/claim/outbox transaction rolled back.
+        return ResponseEntity.status(503).header("Cache-Control", "no-store")
+                .body(new Overload("CAPACITY_EXHAUSTED", 15));
+    }
+
+    record Overload(String code, int retryAfterMs) {}
+
     @PostMapping("/gateway")
     ResponseEntity<Transactions.State> gateway(@RequestBody Gateway input) {
         return submit(input.id(), input.amountMinor(), input.currency());

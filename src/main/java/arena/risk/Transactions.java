@@ -20,15 +20,17 @@ class Transactions {
     private static final Logger LOG = LoggerFactory.getLogger(Transactions.class);
     private final JdbcTemplate db;
     private final RiskClient risk;
+    private final Admission admission;
     private final boolean asynchronous;
     private final long retryDelayMs;
     private final MeterRegistry metrics;
 
-    Transactions(JdbcTemplate db, RiskClient risk, MeterRegistry metrics,
+    Transactions(JdbcTemplate db, RiskClient risk, MeterRegistry metrics, Admission admission,
                  @Value("${risk.async:true}") boolean asynchronous,
                  @Value("${risk.retry-delay-ms:1000}") long retryDelayMs) {
         this.db = db;
         this.risk = risk;
+        this.admission = admission;
         this.metrics = metrics;
         this.asynchronous = asynchronous;
         this.retryDelayMs = retryDelayMs;
@@ -38,7 +40,10 @@ class Transactions {
     public boolean insert(UUID id, long cents, String currency) {
         boolean created = db.update("INSERT INTO transactions (id,cents,currency) VALUES (?,?,?) ON CONFLICT DO NOTHING",
                 id, cents, currency) == 1;
-        if (created && asynchronous) enqueue(id, Messaging.WORK, 1, 3, 0);
+        if (created && asynchronous) {
+            admission.claim(id);
+            enqueue(id, Messaging.WORK, 1, 3, 0);
+        }
         return created;
     }
 
@@ -49,7 +54,8 @@ class Transactions {
     @Transactional
     public State scheduleRetry(UUID id) {
         var state = read(id, true);
-        if (!"DECIDED".equals(state.status())) {
+        if (!"DECIDED".equals(state.status()) && !admission.holds(id)) {
+            admission.claim(id);
             enqueue(id, Messaging.WORK, state.attempts() + 1, state.attempts() + 3, 0);
         }
         return state;
@@ -67,10 +73,12 @@ class Transactions {
             if (event.attempt() < event.maxAttempt()) {
                 long delay = retryDelayMs * (event.attempt() == event.maxAttempt() - 1 ? 2 : 1);
                 enqueue(state.id(), Messaging.WORK, event.attempt() + 1, event.maxAttempt(), delay);
+                return; // Keep the slot throughout the automatic retry cycle.
             } else {
                 enqueue(state.id(), Messaging.DEAD, event.attempt(), event.maxAttempt(), 0);
             }
         }
+        admission.release(state.id());
     }
 
     private void enqueue(UUID id, String topic, int attempt, int maxAttempt, long delayMs) {

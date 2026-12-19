@@ -2,13 +2,15 @@
 
 The lab splits intake and evaluation into two JVMs. Both can relay the shared PostgreSQL outbox. The API disables Kafka consumption. A single worker JVM can run several independent Kafka consumers, with one consumer per partition in the eight-way configuration. All decisions come from a deterministic HTTP endpoint. This is a local integration benchmark with simulated payments.
 
+For the newer experiments with a shared server-side limit and adaptive clients, see [admission control and recovery](admission.md). Keep `MAX_PENDING=0` for the older experiments below.
+
 ## What the numbers measure
 
 - The driver creates fresh UUIDs and alternates EUR 12.50 and EUR 700.00. It checks every intake response and every committed row against the expected amount, currency, decision, status and attempt count. A mismatch fails the run.
 - A temporary PostgreSQL trigger publishes a notification on a transition to `DECIDED`. PostgreSQL delivers it after commit. A dedicated listener timestamps it on the client clock. This includes the network, queueing, evaluation, commit and notification overhead. The probe itself adds work. Run one driver at a time in the isolated lab.
 - Intake latency runs from the start of the HTTP POST to the parsed response. Decision latency starts at the same point and ends at the notification. The calculation uses nearest-rank percentiles. Throughput divides the number of unique decisions by the time from the first send through the later of the final intake response and the last notification.
 - After timing stops, the driver resubmits every fifth ID, checks for duplicate notifications and reconciles all original IDs with PostgreSQL. Replay traffic and 500 warm-up transactions per configuration are excluded from the measured rate. The Kafka integration tests also inject duplicate and stale events independently of the HTTP retries.
-- The optional credit window lets each sender wait before submitting a new ID. The driver releases a credit when it observes a decision. `client_wait` measures this wait separately. Throughput includes the effect of waiting. The window is a cooperative client policy. The API itself still accepts unbounded traffic.
+- The optional credit window lets each sender wait before submitting a new ID. The driver releases a credit when it observes a decision. `client_wait` measures this wait separately. Throughput includes the effect of waiting. Server admission is disabled in this experiment.
 - The pressure test samples the real Kafka group with `kafka-consumer-groups.sh` and reads the outbox depth after each sample. It waits three seconds between CLI calls. The reported maximum is the highest observed offset lag, which can miss short spikes. Batched offset commits can also leave a gap after a decision. Before and after each measurement the driver requires zero lag and an empty outbox.
 
 ## Reproduce

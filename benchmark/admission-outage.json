@@ -1,0 +1,37 @@
+[
+  {
+    "limit": 128,
+    "unique": 1000,
+    "clients": 24,
+    "validated": 1000,
+    "replays": 200,
+    "duplicate_notifications": 0,
+    "deferred_ids": 872,
+    "capacity_responses": 1300,
+    "max_retries": 7,
+    "elapsed_s": 6.0274,
+    "decisions_per_s": 165.91,
+    "intake": {
+      "p50_ms": 5149.36,
+      "p95_ms": 5606.82,
+      "p99_ms": 5673.51
+    },
+    "decision": {
+      "p50_ms": 5295.8,
+      "p95_ms": 5675.09,
+      "p99_ms": 5759.09
+    },
+    "from_batch_start": {
+      "p50_ms": 5511.14,
+      "p95_ms": 5968.71,
+      "p99_ms": 6005.65
+    },
+    "accepted_while_paused": 128,
+    "deferred_while_paused": 872,
+    "persisted_after_restart": 128,
+    "seconds_from_resume_request": 1.5694,
+    "kafka_records": 1000,
+    "final_lag": 0,
+    "final_outbox": 0
+  }
+]

@@ -19,3 +19,12 @@ CREATE TABLE IF NOT EXISTS risk_outbox (
 );
 CREATE INDEX IF NOT EXISTS risk_outbox_ready ON risk_outbox (available_at, seq);
 
+-- Fixed identities let concurrent API instances reserve distinct capacity without
+-- racing a SELECT count(*) check or serializing every writer on one counter.
+CREATE TABLE IF NOT EXISTS risk_slots (
+    slot integer PRIMARY KEY CHECK (slot BETWEEN 1 AND 4096),
+    transaction_id uuid UNIQUE REFERENCES transactions(id)
+);
+INSERT INTO risk_slots(slot) SELECT generate_series(1, 4096) ON CONFLICT DO NOTHING;
+CREATE INDEX IF NOT EXISTS risk_free_slot ON risk_slots(slot) WHERE transaction_id IS NULL;
+

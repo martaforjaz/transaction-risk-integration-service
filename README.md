@@ -4,6 +4,33 @@
 
 A Java 21 and Spring Boot integration service for two synthetic transaction feeds. PostgreSQL stores normalized transactions and a transactional outbox. Kafka delivers evaluation requests to a worker that calls a separate HTTP risk endpoint. Docker Compose runs all four services.
 
+## Can the API stay responsive when work arrives too quickly?
+
+**Across 108,000 synthetic transactions, a 128-slot limit cut median decision p95 by 95.6% while reducing throughput by 10.2%.** A 512-slot limit retained 97.6% of the unbounded throughput and reduced p95 by 89.8%. These [nine local runs](benchmark/admission-bursts.json) tested the same Java service with four Kafka consumers, eight partitions, 24 HTTP clients and fresh UUIDs.
+
+| Server capacity | Decisions/s | Decision p95 | Decision p99 | Time for 12,000 IDs |
+| --- | ---: | ---: | ---: | ---: |
+| Unbounded | 1,178.82 | 6,381.04 ms | 6,446.27 ms | 10.18 s |
+| 512 active IDs | 1,150.27 | 653.64 ms | 821.24 ms | 10.43 s |
+| 128 active IDs | 1,058.97 | 281.70 ms | 515.81 ms | 11.33 s |
+
+Each cell is the median of three bursts. Decision latency starts when a client takes its next ID and includes every HTTP retry and backoff through the PostgreSQL commit notification. The smaller limit keeps individual requests moving but takes longer to finish the entire batch. Every run checked each decision and amount, repeated 20% of IDs after completion and finished with zero duplicate notifications, Kafka lag, held slots or unpublished outbox entries. The 21,600 repeat submissions are separate from capacity retries.
+
+### Can clients avoid retry storms?
+
+In a [separate comparison](benchmark/admission-feedback.json) the server kept its 128 slots and both clients used the same jittered retry policy. One sender also halved HTTP concurrency on overload and gradually restored it on success. This adaptive sender reduced capacity responses **97.7%**, increased median throughput **30.4%** and reduced median decision p95 **47.5%**, including the time spent waiting for permission to send.
+
+| Sender | HTTP 503 responses | IDs deferred at least once | Decisions/s | Decision p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed concurrency | 18,883 | 9,750 | 943.58 | 339.78 ms |
+| Adaptive concurrency | 430 | 319 | 1,230.31 | 178.39 ms |
+
+Each sender completed three 12,000-ID runs against the same warm JVMs. Counts cover all 36,000 IDs per sender. Rates and percentiles are medians across the three runs. Every decision matched the expected amount and outcome, including checks after another 14,400 replay requests.
+
+**What happens when the worker stops?** The API reserves a durable PostgreSQL slot in the transaction that writes the outbox. If no slot is available, it rolls back and returns HTTP 503 with a retry hint. In a [worker outage drill](benchmark/admission-outage.json), the service accepted 128 of 1,000 IDs and deferred 872. All 128 reservations survived an API restart. The client retried the deferred IDs and all 1,000 were decided within 1.57 seconds of the worker resume request.
+
+The [implementation and reproduction guide](benchmark/admission.md) explains the retry budget, coordinated configuration and limits of the measurements. The design draws on [Amazon’s load shedding guidance](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/) and [Netflix’s concurrency-limits project](https://github.com/Netflix/concurrency-limits).
+
 ## What changed under load
 
 **Eight consumers alone barely changed throughput.** The bottleneck was getting work from the outbox to Kafka. The optimized configuration claims up to 128 rows at a time, waits for the broker acknowledgements together, deletes the batch in one statement and polls every 15 ms. It also batches Kafka offset commits.
@@ -27,7 +54,7 @@ In the first [100,000-ID stress run](benchmark/stress.json) the service delivere
 | Unbounded sender | 1,391.63 | 40,396.09 ms | 43,125.53 ms | 75,177 |
 | At most 128 IDs awaiting a decision | 818.77 | 446.54 ms | 888.00 ms | 199 |
 
-The bounded client waited for a decision before reusing each slot. Waiting before submission added a separate 96.15 ms p95. This reduced throughput and substantially reduced the backlog. The API itself imposes no such limit. Across both runs, the client checked 200,000 decisions and replayed 40,000 submissions with no duplicate decision notifications or extra committed attempts. Each run advanced the consumer group's committed offsets by exactly 100,000 and ended with zero lag and an empty outbox.
+The bounded client waited for a decision before reusing each slot. Waiting before submission added a separate 96.15 ms p95. This reduced throughput and substantially reduced the backlog. Server-side admission was disabled for these two runs. Across both runs, the client checked 200,000 decisions and replayed 40,000 submissions with no duplicate decision notifications or extra committed attempts. Each run advanced the consumer group's committed offsets by exactly 100,000 and ended with zero lag and an empty outbox.
 
 ![Observed Kafka consumer lag for the unbounded and bounded clients, using different vertical scales](benchmark/pressure.png)
 

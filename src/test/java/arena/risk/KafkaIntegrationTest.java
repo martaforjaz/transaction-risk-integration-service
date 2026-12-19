@@ -10,10 +10,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -32,7 +34,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {"risk.retry-delay-ms=4000", "risk.partitions=4", "risk.workers=4", "management.server.port=0"})
+        properties = {"risk.retry-delay-ms=4000", "risk.partitions=4", "risk.workers=4",
+                "risk.max-pending=4", "management.server.port=0"})
 class KafkaIntegrationTest {
     private static final PostgreSQLContainer<?> DB = new PostgreSQLContainer<>("postgres:17-alpine");
     private static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka-native:3.8.0");
@@ -63,6 +66,50 @@ class KafkaIntegrationTest {
     @AfterAll
     static void stopRisk() {
         RISK.stop(0);
+    }
+
+    @Test
+    void boundedAdmissionRollsBackRejectedWritesAndPreservesIdempotency() {
+        var worker = listeners.getListenerContainer("risk-worker");
+        var ids = IntStream.range(0, 32).mapToObj(i -> UUID.randomUUID()).toList();
+        var admitted = ConcurrentHashMap.<UUID>newKeySet();
+        worker.stop();
+        try {
+            var calls = ids.stream().map(id -> CompletableFuture.runAsync(() -> {
+                var reply = http.postForEntity("/transactions/gateway",
+                        Map.of("id", id, "amountMinor", 1250, "currency", "EUR"), String.class);
+                if (reply.getStatusCode().value() == 202) {
+                    admitted.add(id);
+                } else {
+                    assertThat(reply.getStatusCode().value()).isEqualTo(503);
+                    assertThat(reply.getBody()).contains("CAPACITY_EXHAUSTED", "retryAfterMs");
+                    assertThat(db.queryForObject(
+                            "SELECT count(*) FROM transactions WHERE id=?", Integer.class, id)).isZero();
+                }
+            })).toList();
+            CompletableFuture.allOf(calls.toArray(CompletableFuture[]::new)).join();
+            assertThat(admitted).hasSize(4);
+            assertThat(occupied()).isEqualTo(4);
+            var known = admitted.iterator().next();
+            submit(known);
+            assertThat(http.postForEntity("/transactions/ledger",
+                    Map.of("reference", known, "total", "12.51", "ccy", "EUR"), String.class)
+                    .getStatusCode().value()).isEqualTo(409);
+            assertThat(http.postForEntity("/transactions/{id}/retry", null, String.class, known)
+                    .getStatusCode().value()).isEqualTo(202);
+        } finally {
+            worker.start();
+        }
+        admitted.forEach(this::awaitDecision);
+        assertThat(occupied()).isZero();
+        var rejected = ids.stream().filter(id -> !admitted.contains(id)).findFirst().orElseThrow();
+        submit(rejected);
+        awaitDecision(rejected);
+        assertThat(occupied()).isZero();
+    }
+
+    private int occupied() {
+        return db.queryForObject("SELECT count(*) FROM risk_slots WHERE transaction_id IS NOT NULL", Integer.class);
     }
 
     @Test
@@ -175,6 +222,7 @@ class KafkaIntegrationTest {
                     "SELECT COUNT(*) FROM risk_outbox WHERE transaction_id=?", Integer.class, id) == 0);
             assertThat(read(id).attempts()).isEqualTo(1);
             assertThat(CALLS.get(id).get()).isEqualTo(1);
+            assertThat(occupied()).isOne();
         } finally {
             OFFLINE.remove(id);
             worker.start();
@@ -205,6 +253,7 @@ class KafkaIntegrationTest {
             });
             assertThat(read(id).status()).isEqualTo("FAILED");
             assertThat(CALLS.get(id).get()).isEqualTo(3);
+            assertThat(occupied()).isZero();
         } finally {
             OFFLINE.remove(id);
         }
@@ -212,6 +261,7 @@ class KafkaIntegrationTest {
                 .getStatusCode().is2xxSuccessful()).isTrue();
         awaitDecision(id);
         assertThat(read(id).attempts()).isEqualTo(4);
+        assertThat(occupied()).isZero();
     }
 
     private UUID submitOnline() {
