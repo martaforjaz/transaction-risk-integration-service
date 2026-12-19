@@ -1,0 +1,7 @@
+{
+  "validated": 20,
+  "status_after_one_second_replay": "FAILED",
+  "attempts_after_first_replay": 6,
+  "attempts_after_second_replay": 7,
+  "seconds_from_second_replay": 0.148
+}

@@ -4,6 +4,48 @@
 
 A Java 21 and Spring Boot integration service for two synthetic transaction feeds. PostgreSQL stores normalized transactions and a transactional outbox. Kafka delivers evaluation requests to a worker that calls a separate HTTP risk endpoint. Docker Compose runs all four services.
 
+## What changed under load
+
+**Eight consumers alone barely changed throughput.** The bottleneck was getting work from the outbox to Kafka. The optimized configuration claims up to 128 rows at a time, waits for the broker acknowledgements together, deletes the batch in one statement and polls every 15 ms. It also batches Kafka offset commits.
+
+| Configuration | Decisions/s | Intake p95 | Decision p95 | Decision p99 |
+| --- | ---: | ---: | ---: | ---: |
+| [1 partition, 1 consumer, single-row relay](benchmark/sequential.json) | 113.76 | 12.52 ms | 8,126.78 ms | 8,473.72 ms |
+| [8 partitions, 8 consumers, single-row relay](benchmark/parallel.json) | 113.27 | 14.07 ms | 8,183.07 ms | 8,512.79 ms |
+| [8 partitions, 8 consumers, batched relay](benchmark/batched.json) | **1,128.41** | 18.32 ms | **554.07 ms** | **566.08 ms** |
+
+Each cell is the median of three unpaced bursts of 1,000 fresh IDs from 32 HTTP clients. All 9,000 amounts and decisions matched the expected results, with one committed attempt per ID after 1,800 additional replay requests. The optimized configuration improved measured throughput **9.9×** and reduced decision p95 by **93.2%**. Intake p95 rose by 5.8 ms. The single-row modes use a 300 ms poll delay and per-record offset commits. The batched row changes several settings together, so the comparison cannot assign the entire improvement to one setting.
+
+Under a [paced load of 500 submissions/s](benchmark/paced.json), the optimized service recorded a median **25.09 ms decision p95** and **37.63 ms p99** across three runs of 5,000 IDs each. The client clock starts before the HTTP request and stops when PostgreSQL delivers a commit notification. This includes the queue and the synthetic risk call. The [benchmark guide](benchmark/README.md) explains the methodology, hardware, failure drills and optional Grafana dashboard.
+
+## How much traffic can the worker absorb?
+
+In the first [100,000-ID stress run](benchmark/stress.json) the service delivered 1,121.46 decisions/s, but the decision p95 reached 66.15 seconds as submissions outpaced evaluation. A [second experiment](benchmark/pressure.json) measured broker offsets with and without client backpressure.
+
+| 100,000 IDs per run | Decisions/s | Decision p95 | Decision p99 | Peak sampled Kafka lag |
+| --- | ---: | ---: | ---: | ---: |
+| Unbounded sender | 1,391.63 | 40,396.09 ms | 43,125.53 ms | 75,177 |
+| At most 128 IDs awaiting a decision | 818.77 | 446.54 ms | 888.00 ms | 199 |
+
+The bounded client waited for a decision before reusing each slot. Waiting before submission added a separate 96.15 ms p95. This reduced throughput and substantially reduced the backlog. The API itself imposes no such limit. Across both runs, the client checked 200,000 decisions and replayed 40,000 submissions with no duplicate decision notifications or extra committed attempts. Each run advanced the consumer group's committed offsets by exactly 100,000 and ended with zero lag and an empty outbox.
+
+![Observed Kafka consumer lag for the unbounded and bounded clients, using different vertical scales](benchmark/pressure.png)
+
+These are single-host trials with different fresh UUIDs, a single broker and a synthetic HTTP endpoint. Monitoring services started during the bounded run. The rate difference can reflect background load and warm-up as well as the window size.
+
+## What happens during an outage?
+
+| Fault in the local Compose stack | Verified decisions | Time from restart request |
+| --- | ---: | ---: |
+| Worker killed with SIGKILL, then 1,000 IDs submitted | 1,000 / 1,000 | 9.361 s |
+| Kafka stopped while the API accepted 500 IDs | 500 / 500 | 3.516 s |
+| PostgreSQL stopped with 500 accepted messages queued | 500 / 500 | 2.455 s |
+| Risk endpoint unavailable through all three attempts, then replayed | 20 / 20 | 7.383 s |
+
+All 2,000 IDs in the first three drills finished with one committed evaluation attempt each. Shortening the Kafka consumer session timeout from 45 to 10 seconds reduced the observed worker recovery time from [43.770 seconds](benchmark/initial-recovery.json) to [9.361 seconds](benchmark/failures.json). Each configuration was measured once. Shorter timeouts can trigger unnecessary rebalances if a worker pauses.
+
+The first risk drill exposed a timing problem. A replay one second after container startup exhausted another three attempts for all 20 IDs. A [later replay](benchmark/early-replay.json) recovered all 20 on attempt seven. The new driver waits until a probe from the worker JVM confirms the endpoint is reachable. In the [repeat drill](benchmark/failures.json), readiness took 7.249 seconds and all 20 new IDs succeeded on attempt four. No automatic replay is triggered by the health endpoint itself.
+
 ## Delivery and recovery
 
 ```mermaid
@@ -29,7 +71,7 @@ The API commits the intake row and its first outbox event together. The relay cl
 
 ## Run locally
 
-Requires Docker with Compose.
+Requires Docker with Compose. The default demo runs the API and one consumer in the same JVM. Use the [isolated lab](benchmark/README.md) for the eight-consumer configuration, outage tests and optional dashboard.
 
 ```sh
 docker compose up --build -d
@@ -73,12 +115,12 @@ The transaction eventually reaches `DECIDED` with `REVIEW` on attempt four. The 
 mvn verify
 ```
 
-The integration suite starts PostgreSQL and Kafka with Testcontainers and exercises the HTTP API against a controlled risk endpoint. It checks concurrent intake, duplicate Kafka delivery, automatic recovery after stopping and restarting the Kafka listener, and manual replay after a failure event. GitHub Actions runs the suite and validates the Compose file.
+The integration suite starts PostgreSQL and Kafka with Testcontainers and exercises the HTTP API against a controlled risk endpoint. It checks concurrent intake, duplicate Kafka delivery, worker readiness, automatic recovery after stopping and restarting the Kafka listener, and manual replay after a failure event. Two PostgreSQL triggers inject one-time failures at the boundaries between systems. A failed outbox deletion after broker acknowledgement causes republication. A failed decision update after HTTP success causes the remote call to run again. Both paths must leave one committed decision. GitHub Actions runs the suite and validates the Compose files.
 
 The service guarantees one committed decision per transaction UUID. An interruption after the remote request but before the database commit can cause a subsequent request to contact the risk service again. The API forwards the transaction UUID as an idempotency key. The synthetic risk service returns a deterministic decision and has no side effects.
 
 
-## Load and consumer recovery
+## Historical polling benchmark
 
 ![Backlog growth and drain during a consumer restart](benchmark/worker-recovery.png)
 

@@ -1,0 +1,20 @@
+[
+  {
+    "outage": "worker",
+    "validated": 1000,
+    "committed_attempts_per_id": 1,
+    "seconds_from_start_request": 43.77
+  },
+  {
+    "outage": "kafka",
+    "validated": 500,
+    "committed_attempts_per_id": 1,
+    "seconds_from_start_request": 3.924
+  },
+  {
+    "outage": "db",
+    "validated": 500,
+    "committed_attempts_per_id": 1,
+    "seconds_from_start_request": 9.289
+  }
+]

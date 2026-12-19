@@ -6,6 +6,10 @@ MAX_BODY = 64 * 1024
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    disable_nagle_algorithm = True
+    timeout = 15
+
     def read_body(self):
         if self.headers.get("Transfer-Encoding", "").lower() == "chunked":
             body = bytearray()
@@ -17,6 +21,8 @@ class Handler(BaseHTTPRequestHandler):
                 if size < 0 or len(body) + size > MAX_BODY:
                     raise ValueError("Invalid chunk size")
                 if size == 0:
+                    if self.rfile.readline(128) != b"\r\n":
+                        raise ValueError("Unexpected request trailer")
                     return body
                 body.extend(self.rfile.read(size))
                 if self.rfile.read(2) != b"\r\n":
@@ -26,12 +32,22 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("Invalid body size")
         return self.rfile.read(length)
 
+    def do_GET(self):
+        if self.path == "/ready":
+            self.send_response(204)
+            self.end_headers()
+        else:
+            self.send_error(404)
+
     def do_POST(self):
         if self.path != "/evaluate":
             self.send_error(404)
             return
         try:
-            amount = json.loads(self.read_body())["amountMinor"]
+            payload = json.loads(self.read_body())
+            if self.headers.get("Idempotency-Key") != payload["id"]:
+                raise ValueError("Invalid idempotency key")
+            amount = payload["amountMinor"]
             if type(amount) is not int or amount <= 0:
                 raise ValueError("Expected a positive integer amount")
         except (ValueError, KeyError, TypeError):
@@ -44,6 +60,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(result)
 
+    def log_request(self, code, size="-"):
+        if code not in (200, 204):
+            super().log_request(code, size)
+
 
 if __name__ == "__main__":
+    ThreadingHTTPServer.request_queue_size = 64
     ThreadingHTTPServer(("0.0.0.0", 8090), Handler).serve_forever()

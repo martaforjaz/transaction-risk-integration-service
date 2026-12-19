@@ -1,0 +1,28 @@
+x-tuning: &tuning
+  RISK_PARTITIONS: ${PARTITIONS:-8}
+  RISK_OUTBOX_BATCH_SIZE: ${BATCH:-128}
+  RISK_OUTBOX_INTERVAL_MS: ${POLL_MS:-15}
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 32
+  SPRING_KAFKA_CONSUMER_MAX_POLL_RECORDS: 32
+  SPRING_KAFKA_LISTENER_ACK_MODE: ${ACK_MODE:-batch}
+  JAVA_TOOL_OPTIONS: "-Xms256m -Xmx768m"
+services:
+  db:
+    ports:
+      - "127.0.0.1:15432:5432"
+  app:
+    image: transaction-risk-lab:local
+    environment:
+      <<: *tuning
+    ports: !override
+      - "127.0.0.1:18082:8080"
+      - "127.0.0.1:19091:9091"
+  worker:
+    image: transaction-risk-lab:local
+    environment:
+      <<: *tuning
+      RISK_WORKERS: ${WORKERS:-8}
+      RISK_READINESS_URL: http://risk:8090/ready
+      SPRING_APPLICATION_JSON: '{"spring.kafka.consumer.properties.session.timeout.ms":${SESSION_MS:-45000}}'
+    ports:
+      - "127.0.0.1:19092:9091"

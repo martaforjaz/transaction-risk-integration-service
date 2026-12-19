@@ -1,0 +1,22 @@
+[
+  {
+    "unique": 100000,
+    "clients": 32,
+    "target_rps": "unpaced",
+    "replays": 20000,
+    "validated": 100000,
+    "duplicate_notifications": 0,
+    "elapsed_s": 89.1695,
+    "decisions_per_s": 1121.46,
+    "intake": {
+      "p50_ms": 6.08,
+      "p95_ms": 10.58,
+      "p99_ms": 15.45
+    },
+    "decision": {
+      "p50_ms": 30844.76,
+      "p95_ms": 66151.23,
+      "p99_ms": 67873.17
+    }
+  }
+]

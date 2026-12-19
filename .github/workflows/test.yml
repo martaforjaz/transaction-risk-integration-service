@@ -12,4 +12,12 @@ jobs:
           cache: maven
       - run: mvn -B verify
       - run: docker compose config --quiet
+      - name: Validate benchmark and dashboard configuration
+        env:
+          LAB_ADMIN_PASSWORD: config-only
+        run: |
+          docker compose -p risk-lab -f compose.yaml -f benchmark/compose.yaml -f benchmark/lab.yaml -f benchmark/monitoring.yaml config --quiet
+          python -m json.tool benchmark/observability/risk.json > /dev/null
+          python -m compileall -q benchmark mock-risk.py
+          python benchmark/verify_results.py
 

@@ -33,6 +33,15 @@ class RiskClient {
         return response.decision();
     }
 
+    // A successful request from the worker uses the same DNS cache and client as a real evaluation.
+    boolean isReady(String readinessUrl) {
+        try {
+            return client.get().uri(readinessUrl).retrieve().toBodilessEntity().getStatusCode().is2xxSuccessful();
+        } catch (RestClientException unreachable) {
+            return false;
+        }
+    }
+
     record Result(String decision) {}
 }
 

@@ -1,5 +1,7 @@
 package arena.risk;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,6 +9,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
@@ -18,12 +22,14 @@ class Transactions {
     private final RiskClient risk;
     private final boolean asynchronous;
     private final long retryDelayMs;
+    private final MeterRegistry metrics;
 
-    Transactions(JdbcTemplate db, RiskClient risk,
+    Transactions(JdbcTemplate db, RiskClient risk, MeterRegistry metrics,
                  @Value("${risk.async:true}") boolean asynchronous,
                  @Value("${risk.retry-delay-ms:1000}") long retryDelayMs) {
         this.db = db;
         this.risk = risk;
+        this.metrics = metrics;
         this.asynchronous = asynchronous;
         this.retryDelayMs = retryDelayMs;
     }
@@ -52,7 +58,10 @@ class Transactions {
     @Transactional
     public void consume(Messaging.Event event) {
         var state = read(event.id(), true);
-        if ("DECIDED".equals(state.status()) || event.attempt() != state.attempts() + 1) return;
+        if ("DECIDED".equals(state.status()) || event.attempt() != state.attempts() + 1) {
+            metrics.counter("risk.delivery.ignored").increment();
+            return;
+        }
         var result = evaluate(state);
         if ("FAILED".equals(result.status())) {
             if (event.attempt() < event.maxAttempt()) {
@@ -91,6 +100,7 @@ class Transactions {
 
     private State evaluate(State state) {
         var id = state.id();
+        var timer = Timer.start(metrics);
         String decision;
         try {
             decision = risk.evaluate(id, state.amountMinor(), state.currency());
@@ -98,9 +108,15 @@ class Transactions {
             LOG.warn("Risk endpoint failed for {} on attempt {}", id, state.attempts() + 1);
             decision = null;
         }
-        db.update("UPDATE transactions SET status=?, attempts=attempts+1, decision=? WHERE id=?",
-                decision == null ? "FAILED" : "DECIDED", decision, id);
-        return get(id);
+        var status = decision == null ? "FAILED" : "DECIDED";
+        db.update("UPDATE transactions SET status=?, attempts=attempts+1, decision=? WHERE id=?", status, decision, id);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                timer.stop(metrics.timer("risk.decision.duration", "status", status));
+            }
+        });
+        return new State(id, state.amountMinor(), state.currency(), status, state.attempts() + 1, decision);
     }
 
     record State(UUID id, long amountMinor, String currency, String status, int attempts, String decision) {}

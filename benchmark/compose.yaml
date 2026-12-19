@@ -8,6 +8,7 @@ services:
   worker:
     image: transaction-risk-benchmark:local
     environment:
+      SPRING_SQL_INIT_MODE: never
       DB_URL: jdbc:postgresql://db:5432/risk
       RISK_URL: http://risk:8090/evaluate
       KAFKA_BOOTSTRAP: kafka:9092

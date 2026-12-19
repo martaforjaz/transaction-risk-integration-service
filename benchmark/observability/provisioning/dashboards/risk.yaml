@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Transaction risk
+    type: file
+    options:
+      path: /etc/risk

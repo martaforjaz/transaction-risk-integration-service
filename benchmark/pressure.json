@@ -1,0 +1,381 @@
+[
+  {
+    "unique": 100000,
+    "clients": 32,
+    "target_rps": "unpaced",
+    "replays": 20000,
+    "validated": 100000,
+    "duplicate_notifications": 0,
+    "elapsed_s": 71.8583,
+    "decisions_per_s": 1391.63,
+    "intake": {
+      "p50_ms": 7.84,
+      "p95_ms": 13.62,
+      "p99_ms": 20.46
+    },
+    "decision": {
+      "p50_ms": 27880.44,
+      "p95_ms": 40396.09,
+      "p99_ms": 43125.53
+    },
+    "kafka_records": 100000,
+    "max_sampled_lag": 75177,
+    "before": {
+      "committed": 129227,
+      "end": 129227,
+      "lag": 0,
+      "outbox": 0
+    },
+    "after": {
+      "committed": 229227,
+      "end": 229227,
+      "lag": 0,
+      "outbox": 0
+    },
+    "samples": [
+      {
+        "at_s": 2.44,
+        "committed": 130152,
+        "end": 135972,
+        "lag": 5820,
+        "outbox": 54
+      },
+      {
+        "at_s": 7.88,
+        "committed": 133804,
+        "end": 155312,
+        "lag": 21508,
+        "outbox": 61
+      },
+      {
+        "at_s": 13.06,
+        "committed": 138740,
+        "end": 174938,
+        "lag": 36198,
+        "outbox": 29
+      },
+      {
+        "at_s": 18.29,
+        "committed": 144133,
+        "end": 193956,
+        "lag": 49823,
+        "outbox": 15
+      },
+      {
+        "at_s": 23.57,
+        "committed": 149458,
+        "end": 213937,
+        "lag": 64479,
+        "outbox": 16
+      },
+      {
+        "at_s": 28.56,
+        "committed": 154050,
+        "end": 229227,
+        "lag": 75177,
+        "outbox": 0
+      },
+      {
+        "at_s": 33.25,
+        "committed": 162585,
+        "end": 229227,
+        "lag": 66642,
+        "outbox": 0
+      },
+      {
+        "at_s": 37.97,
+        "committed": 171257,
+        "end": 229227,
+        "lag": 57970,
+        "outbox": 0
+      },
+      {
+        "at_s": 42.81,
+        "committed": 180231,
+        "end": 229227,
+        "lag": 48996,
+        "outbox": 0
+      },
+      {
+        "at_s": 47.49,
+        "committed": 188871,
+        "end": 229227,
+        "lag": 40356,
+        "outbox": 0
+      },
+      {
+        "at_s": 52.16,
+        "committed": 197537,
+        "end": 229227,
+        "lag": 31690,
+        "outbox": 0
+      },
+      {
+        "at_s": 56.83,
+        "committed": 206353,
+        "end": 229227,
+        "lag": 22874,
+        "outbox": 0
+      },
+      {
+        "at_s": 61.69,
+        "committed": 215274,
+        "end": 229227,
+        "lag": 13953,
+        "outbox": 0
+      },
+      {
+        "at_s": 66.47,
+        "committed": 224004,
+        "end": 229227,
+        "lag": 5223,
+        "outbox": 0
+      },
+      {
+        "at_s": 71.12,
+        "committed": 228573,
+        "end": 229227,
+        "lag": 654,
+        "outbox": 0
+      },
+      {
+        "at_s": 75.8,
+        "committed": 229227,
+        "end": 229227,
+        "lag": 0,
+        "outbox": 0
+      }
+    ]
+  },
+  {
+    "unique": 100000,
+    "clients": 32,
+    "target_rps": "unpaced",
+    "replays": 20000,
+    "validated": 100000,
+    "duplicate_notifications": 0,
+    "elapsed_s": 122.135,
+    "decisions_per_s": 818.77,
+    "intake": {
+      "p50_ms": 2.47,
+      "p95_ms": 5.19,
+      "p99_ms": 8.45
+    },
+    "decision": {
+      "p50_ms": 112.35,
+      "p95_ms": 446.54,
+      "p99_ms": 888.0
+    },
+    "max_outstanding": 128,
+    "client_wait": {
+      "p50_ms": 25.8,
+      "p95_ms": 96.15,
+      "p99_ms": 106.58
+    },
+    "kafka_records": 100000,
+    "max_sampled_lag": 199,
+    "before": {
+      "committed": 229727,
+      "end": 229727,
+      "lag": 0,
+      "outbox": 0
+    },
+    "after": {
+      "committed": 329727,
+      "end": 329727,
+      "lag": 0,
+      "outbox": 0
+    },
+    "samples": [
+      {
+        "at_s": 1.72,
+        "committed": 230046,
+        "end": 230219,
+        "lag": 173,
+        "outbox": 2
+      },
+      {
+        "at_s": 6.22,
+        "committed": 231497,
+        "end": 231655,
+        "lag": 158,
+        "outbox": 1
+      },
+      {
+        "at_s": 10.77,
+        "committed": 232970,
+        "end": 233135,
+        "lag": 165,
+        "outbox": 3
+      },
+      {
+        "at_s": 15.36,
+        "committed": 234524,
+        "end": 234678,
+        "lag": 154,
+        "outbox": 2
+      },
+      {
+        "at_s": 19.99,
+        "committed": 236009,
+        "end": 236162,
+        "lag": 153,
+        "outbox": 2
+      },
+      {
+        "at_s": 25.24,
+        "committed": 240681,
+        "end": 240856,
+        "lag": 175,
+        "outbox": 1
+      },
+      {
+        "at_s": 29.97,
+        "committed": 245245,
+        "end": 245424,
+        "lag": 179,
+        "outbox": 11
+      },
+      {
+        "at_s": 34.89,
+        "committed": 250101,
+        "end": 250268,
+        "lag": 167,
+        "outbox": 7
+      },
+      {
+        "at_s": 39.93,
+        "committed": 255008,
+        "end": 255183,
+        "lag": 175,
+        "outbox": 7
+      },
+      {
+        "at_s": 44.74,
+        "committed": 260001,
+        "end": 260165,
+        "lag": 164,
+        "outbox": 7
+      },
+      {
+        "at_s": 49.42,
+        "committed": 265490,
+        "end": 265689,
+        "lag": 199,
+        "outbox": 14
+      },
+      {
+        "at_s": 54.08,
+        "committed": 270898,
+        "end": 271060,
+        "lag": 162,
+        "outbox": 3
+      },
+      {
+        "at_s": 58.7,
+        "committed": 276124,
+        "end": 276289,
+        "lag": 165,
+        "outbox": 3
+      },
+      {
+        "at_s": 63.55,
+        "committed": 281572,
+        "end": 281757,
+        "lag": 185,
+        "outbox": 6
+      },
+      {
+        "at_s": 68.36,
+        "committed": 286927,
+        "end": 287108,
+        "lag": 181,
+        "outbox": 2
+      },
+      {
+        "at_s": 73.01,
+        "committed": 288606,
+        "end": 288771,
+        "lag": 165,
+        "outbox": 4
+      },
+      {
+        "at_s": 77.52,
+        "committed": 290072,
+        "end": 290236,
+        "lag": 164,
+        "outbox": 4
+      },
+      {
+        "at_s": 82.11,
+        "committed": 291587,
+        "end": 291726,
+        "lag": 139,
+        "outbox": 5
+      },
+      {
+        "at_s": 86.67,
+        "committed": 293110,
+        "end": 293258,
+        "lag": 148,
+        "outbox": 3
+      },
+      {
+        "at_s": 91.23,
+        "committed": 294649,
+        "end": 294816,
+        "lag": 167,
+        "outbox": 6
+      },
+      {
+        "at_s": 95.8,
+        "committed": 298289,
+        "end": 298453,
+        "lag": 164,
+        "outbox": 18
+      },
+      {
+        "at_s": 100.43,
+        "committed": 303715,
+        "end": 303896,
+        "lag": 181,
+        "outbox": 20
+      },
+      {
+        "at_s": 105.02,
+        "committed": 309203,
+        "end": 309366,
+        "lag": 163,
+        "outbox": 8
+      },
+      {
+        "at_s": 109.63,
+        "committed": 314810,
+        "end": 314957,
+        "lag": 147,
+        "outbox": 9
+      },
+      {
+        "at_s": 114.34,
+        "committed": 320049,
+        "end": 320222,
+        "lag": 173,
+        "outbox": 8
+      },
+      {
+        "at_s": 118.93,
+        "committed": 325388,
+        "end": 325545,
+        "lag": 157,
+        "outbox": 5
+      },
+      {
+        "at_s": 123.86,
+        "committed": 329727,
+        "end": 329727,
+        "lag": 0,
+        "outbox": 0
+      }
+    ]
+  }
+]
