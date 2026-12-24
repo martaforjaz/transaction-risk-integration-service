@@ -1,0 +1,342 @@
+{
+  "transactions": 12000,
+  "offered_per_s": 1500,
+  "clients": 4,
+  "lanes_each": 6,
+  "windows": [
+    [
+      2000,
+      2192
+    ],
+    [
+      8000,
+      8192
+    ]
+  ],
+  "runs": [
+    {
+      "trial": 1,
+      "policy": "fixed",
+      "decisions": 12000,
+      "missing": 0,
+      "invalid": 0,
+      "duplicate_commits": 0,
+      "replays": 2400,
+      "risk_errors_retried": 128,
+      "capacity_503": 6218,
+      "capacity_retried_ids": 3153,
+      "elapsed_s": 17.0006,
+      "decisions_s": 705.86,
+      "scheduled_to_commit": {
+        "p50_ms": 4675.67,
+        "p95_ms": 8817.66,
+        "p99_ms": 9114.06
+      },
+      "scheduled_to_send": {
+        "p50_ms": 4480.42,
+        "p95_ms": 8643.32,
+        "p99_ms": 8961.03
+      },
+      "client_p99_ms": [
+        9189.06,
+        8936.68,
+        8669.38,
+        7567.73
+      ],
+      "incident_drain_ms": [
+        3237.4,
+        8141.3
+      ],
+      "latency_cuts": 0,
+      "capacity_cuts": 0
+    },
+    {
+      "trial": 2,
+      "policy": "aimd",
+      "decisions": 12000,
+      "missing": 0,
+      "invalid": 0,
+      "duplicate_commits": 0,
+      "replays": 2400,
+      "risk_errors_retried": 128,
+      "capacity_503": 3504,
+      "capacity_retried_ids": 2238,
+      "elapsed_s": 15.7132,
+      "decisions_s": 763.69,
+      "scheduled_to_commit": {
+        "p50_ms": 3680.71,
+        "p95_ms": 7397.8,
+        "p99_ms": 7682.66
+      },
+      "scheduled_to_send": {
+        "p50_ms": 3498.7,
+        "p95_ms": 7244.27,
+        "p99_ms": 7535.99
+      },
+      "client_p99_ms": [
+        7726.02,
+        7639.94,
+        7676.24,
+        7571.14
+      ],
+      "incident_drain_ms": [
+        2917.3,
+        6720.2
+      ],
+      "latency_cuts": 0,
+      "capacity_cuts": 130
+    },
+    {
+      "trial": 3,
+      "policy": "latency",
+      "decisions": 12000,
+      "missing": 0,
+      "invalid": 0,
+      "duplicate_commits": 0,
+      "replays": 2400,
+      "risk_errors_retried": 128,
+      "capacity_503": 3357,
+      "capacity_retried_ids": 2149,
+      "elapsed_s": 16.3149,
+      "decisions_s": 735.52,
+      "scheduled_to_commit": {
+        "p50_ms": 4086.89,
+        "p95_ms": 8068.5,
+        "p99_ms": 8306.5
+      },
+      "scheduled_to_send": {
+        "p50_ms": 3937.48,
+        "p95_ms": 7895.7,
+        "p99_ms": 8160.23
+      },
+      "client_p99_ms": [
+        8164.25,
+        8331.1,
+        8316.29,
+        8309.97
+      ],
+      "incident_drain_ms": [
+        3522.4,
+        6976.2
+      ],
+      "latency_cuts": 60,
+      "capacity_cuts": 110
+    },
+    {
+      "trial": 4,
+      "policy": "aimd",
+      "decisions": 12000,
+      "missing": 0,
+      "invalid": 0,
+      "duplicate_commits": 0,
+      "replays": 2400,
+      "risk_errors_retried": 128,
+      "capacity_503": 3019,
+      "capacity_retried_ids": 1914,
+      "elapsed_s": 16.1961,
+      "decisions_s": 740.92,
+      "scheduled_to_commit": {
+        "p50_ms": 4301.09,
+        "p95_ms": 7948.19,
+        "p99_ms": 8215.46
+      },
+      "scheduled_to_send": {
+        "p50_ms": 4153.73,
+        "p95_ms": 7775.97,
+        "p99_ms": 8104.08
+      },
+      "client_p99_ms": [
+        8258.12,
+        8106.44,
+        8264.91,
+        7959.99
+      ],
+      "incident_drain_ms": [
+        3205.0,
+        7317.0
+      ],
+      "latency_cuts": 0,
+      "capacity_cuts": 164
+    },
+    {
+      "trial": 5,
+      "policy": "latency",
+      "decisions": 12000,
+      "missing": 0,
+      "invalid": 0,
+      "duplicate_commits": 0,
+      "replays": 2400,
+      "risk_errors_retried": 128,
+      "capacity_503": 3693,
+      "capacity_retried_ids": 2391,
+      "elapsed_s": 14.0597,
+      "decisions_s": 853.51,
+      "scheduled_to_commit": {
+        "p50_ms": 2975.69,
+        "p95_ms": 5866.46,
+        "p99_ms": 6070.84
+      },
+      "scheduled_to_send": {
+        "p50_ms": 2835.53,
+        "p95_ms": 5734.27,
+        "p99_ms": 5923.53
+      },
+      "client_p99_ms": [
+        6060.07,
+        5926.64,
+        6151.41,
+        5958.76
+      ],
+      "incident_drain_ms": [
+        2764.8,
+        6159.8
+      ],
+      "latency_cuts": 31,
+      "capacity_cuts": 63
+    },
+    {
+      "trial": 6,
+      "policy": "fixed",
+      "decisions": 12000,
+      "missing": 0,
+      "invalid": 0,
+      "duplicate_commits": 0,
+      "replays": 2400,
+      "risk_errors_retried": 128,
+      "capacity_503": 6865,
+      "capacity_retried_ids": 3191,
+      "elapsed_s": 15.0123,
+      "decisions_s": 799.34,
+      "scheduled_to_commit": {
+        "p50_ms": 3588.26,
+        "p95_ms": 6890.6,
+        "p99_ms": 7040.02
+      },
+      "scheduled_to_send": {
+        "p50_ms": 3410.5,
+        "p95_ms": 6720.8,
+        "p99_ms": 6903.6
+      },
+      "client_p99_ms": [
+        7122.81,
+        6891.02,
+        7076.75,
+        6077.76
+      ],
+      "incident_drain_ms": [
+        3082.7,
+        6348.4
+      ],
+      "latency_cuts": 0,
+      "capacity_cuts": 0
+    },
+    {
+      "trial": 7,
+      "policy": "latency",
+      "decisions": 12000,
+      "missing": 0,
+      "invalid": 0,
+      "duplicate_commits": 0,
+      "replays": 2400,
+      "risk_errors_retried": 128,
+      "capacity_503": 3231,
+      "capacity_retried_ids": 2022,
+      "elapsed_s": 13.3139,
+      "decisions_s": 901.32,
+      "scheduled_to_commit": {
+        "p50_ms": 2703.81,
+        "p95_ms": 5208.94,
+        "p99_ms": 5361.6
+      },
+      "scheduled_to_send": {
+        "p50_ms": 2506.15,
+        "p95_ms": 5088.11,
+        "p99_ms": 5261.51
+      },
+      "client_p99_ms": [
+        5343.86,
+        5414.62,
+        5199.97,
+        5289.5
+      ],
+      "incident_drain_ms": [
+        2335.2,
+        5234.3
+      ],
+      "latency_cuts": 48,
+      "capacity_cuts": 67
+    },
+    {
+      "trial": 8,
+      "policy": "fixed",
+      "decisions": 12000,
+      "missing": 0,
+      "invalid": 0,
+      "duplicate_commits": 0,
+      "replays": 2400,
+      "risk_errors_retried": 128,
+      "capacity_503": 6198,
+      "capacity_retried_ids": 2959,
+      "elapsed_s": 13.7917,
+      "decisions_s": 870.09,
+      "scheduled_to_commit": {
+        "p50_ms": 2845.95,
+        "p95_ms": 5879.18,
+        "p99_ms": 6054.34
+      },
+      "scheduled_to_send": {
+        "p50_ms": 2699.88,
+        "p95_ms": 5735.14,
+        "p99_ms": 5866.95
+      },
+      "client_p99_ms": [
+        4329.8,
+        5893.93,
+        6099.79,
+        5673.04
+      ],
+      "incident_drain_ms": [
+        2944.2,
+        6398.2
+      ],
+      "latency_cuts": 0,
+      "capacity_cuts": 0
+    },
+    {
+      "trial": 9,
+      "policy": "aimd",
+      "decisions": 12000,
+      "missing": 0,
+      "invalid": 0,
+      "duplicate_commits": 0,
+      "replays": 2400,
+      "risk_errors_retried": 128,
+      "capacity_503": 3336,
+      "capacity_retried_ids": 2146,
+      "elapsed_s": 12.8737,
+      "decisions_s": 932.13,
+      "scheduled_to_commit": {
+        "p50_ms": 2297.21,
+        "p95_ms": 4686.2,
+        "p99_ms": 4884.48
+      },
+      "scheduled_to_send": {
+        "p50_ms": 2178.29,
+        "p95_ms": 4550.9,
+        "p99_ms": 4782.17
+      },
+      "client_p99_ms": [
+        4880.77,
+        4956.55,
+        4841.4,
+        4722.67
+      ],
+      "incident_drain_ms": [
+        2258.0,
+        4731.6
+      ],
+      "latency_cuts": 0,
+      "capacity_cuts": 67
+    }
+  ]
+}

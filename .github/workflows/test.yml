@@ -21,4 +21,6 @@ jobs:
           python -m compileall -q benchmark mock-risk.py
           python -m unittest discover -s benchmark -p 'test_*.py'
           python benchmark/verify_results.py
+          python benchmark/verify_latency.py
+          docker compose -p risk-rtt-check -f compose.yaml -f benchmark/compose.yaml -f benchmark/lab.yaml -f benchmark/latency-lab.yaml config --quiet
 

@@ -1,0 +1,34 @@
+# Last override after compose.yaml, benchmark/compose.yaml and benchmark/lab.yaml.
+x-runtime: &runtime
+  RISK_MAX_PENDING: 128
+  RISK_PARTITIONS: 8
+  RISK_RETRY_DELAY_MS: 500
+  JAVA_TOOL_OPTIONS: "-Xms256m -Xmx768m -XX:ActiveProcessorCount=2"
+services:
+  kafka:
+    cpus: 0.90
+  db:
+    cpus: 1.25
+    ports: !override
+      - "127.0.0.1:38190:5432"
+  risk:
+    cpus: 0.60
+    command: ["python", "/app/incident.py"]
+    volumes:
+      - ./benchmark/incident.py:/app/incident.py:ro
+  app:
+    image: marta-rtt-lab:local
+    cpus: 1.25
+    environment:
+      <<: *runtime
+    ports: !override
+      - "127.0.0.1:38191:8080"
+      - "127.0.0.1:38192:9091"
+  worker:
+    image: marta-rtt-lab:local
+    cpus: 1.90
+    environment:
+      <<: *runtime
+      RISK_WORKERS: 4
+    ports: !override
+      - "127.0.0.1:38193:9091"

@@ -4,6 +4,26 @@
 
 A Java 21 and Spring Boot integration service for two synthetic transaction feeds. PostgreSQL stores normalized transactions and a transactional outbox. Kafka delivers evaluation requests to a worker that calls a separate HTTP risk endpoint. Docker Compose runs all four services.
 
+## Recovering from 1,152 failed risk calls
+
+The worker retried all **1,152 deliberately failed risk calls** and completed each one on the second attempt. Across nine local runs, all **108,000 simulated payments** received the expected decision. The audit found **zero missing or duplicate decision notifications**, including after four clients resubmitted 21,600 completed IDs.
+
+Each policy faced the same scheduled load of 1,500 IDs/s for eight seconds. The mock delayed 384 evaluations per run in two waves and failed 128 of those on the first attempt. The latency-aware sender adjusts its concurrency and briefly pauses new attempts based on observed HTTP round trips. None of the senders reads the internal queue.
+
+### Does latency feedback help clients manage overload?
+
+| Sender policy | Decisions/s | Scheduled arrival to decision p99 | Capacity 503s over 3 runs | First incident drain | Second incident drain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed | 799.34 | 7,040.02 ms | 19,281 | 3,082.7 ms | 6,398.2 ms |
+| Reactive to HTTP 503 (AIMD) | 763.69 | 7,682.66 ms | 9,859 | 2,917.3 ms | 6,720.2 ms |
+| Latency-aware AIMD | 853.51 | 6,070.84 ms | 10,281 | 2,764.8 ms | 6,159.8 ms |
+
+**The latency policy remains experimental.** Compared with reactive AIMD, median throughput rose 11.8% and median p99 fell 21.0%, but the new policy won only one of the three paired rounds on those metrics and triggered 4.3% more capacity responses. Run order rotated and later trials were generally faster. Three rounds on shared hardware give limited evidence about the advantage.
+
+Rates and times are medians of three trials. The 503 column counts rejected intake attempts, separate from the injected downstream failures. Each drain time spans the last scheduled arrival in an affected group through the last observed decision in that group. Latency includes the backlog before a sender can issue a request, so these times cannot be compared directly with the burst benchmark below.
+
+[Experiment design and reproduction](benchmark/latency.md) · [All nine trials](benchmark/latency-results.json) · [Check the summaries](benchmark/verify_latency.py)
+
 ## Can the API stay responsive when work arrives too quickly?
 
 **Across 108,000 synthetic transactions, a 128-slot limit cut median decision p95 by 95.6% while reducing throughput by 10.2%.** A 512-slot limit retained 97.6% of the unbounded throughput and reduced p95 by 89.8%. These [nine local runs](benchmark/admission-bursts.json) tested the same Java service with four Kafka consumers, eight partitions, 24 HTTP clients and fresh UUIDs.
